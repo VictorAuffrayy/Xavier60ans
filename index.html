@@ -417,19 +417,26 @@ const DEFAULT = [
     {type:'qcm', q:'Quelle est sa pointure de chaussures ?', a:['40', '42', '43', '45']},
     {type:'qcm', q:'Depuis combien de temps Xavier partage-t-il sa vie avec Gisèle ?', a:['15 ans', '18 ans', '24 ans', '30 ans']}
   ]},
+  {id:'m7', name:'Si Xavier était…', emoji:'🎭', qs:[
+    {type:'qcm', q:'Si Xavier était un objet, ce serait :', a:['Un ouvre-boîte', 'Une boussole', 'Un Tupperware', 'Un tabouret']},
+    {type:'qcm', q:'Si Xavier était un plat cuisiné, ce serait :', a:['Un couscous', 'Un rougail saucisse', 'Une raclette', 'Une galette complète']}
+  ]},
+  {id:'b1', name:'Vrai ou faux express', emoji:'❄️', hint:'Ajoute des affirmations sur Xavier avec « + Vrai / Faux ». Xavier révèle si c’est vrai.', qs:[
+    {type:'vf', q:'Xavier sait faire le grand écart.'},
+    {type:'vf', q:'Xavier se rase les jambes avant chaque randonnée.'}
+  ]},
   {id:'m5', name:'Le grand saut vers la retraite !', emoji:'🏖️', qs:[
-    {type:'open', q:'Une fois à la retraite, quelle sera selon vous la nouvelle grande activité de Xavier ?'}
+    {type:'qcm', q:'Une fois à la retraite, quelle sera selon vous la nouvelle grande activité de Xavier ?', a:['Visiteur de prison : il adore les rencontres et les longues conversations.', 'Construire sa maison : un nouveau projet à organiser de A à Z.', 'Regarder pousser les fleurs : enfin le bonheur de ne plus rien faire !', 'Continuer à organiser des randonnées, jouer au badminton et partir en expédition… la retraite, quelle retraite ?']}
   ]},
   {id:'m6', name:'Question bonus : Xavier à 70 ans !', emoji:'🎂', qs:[
-    {type:'open', q:'Dans 10 ans, où retrouvera-t-on Xavier ?'}
+    {type:'qcm', q:'Dans 10 ans, où retrouvera-t-on Xavier ?', a:['En expédition au Groenland.', 'En train d’organiser une randonnée de 25 km pour 20 personnes.', 'Sur un terrain de badminton, toujours membre du bureau.', 'Sur un vide-grenier en train de négocier une pulka d’occasion.', 'Devant ses jeux vidéo, après avoir expliqué à Gisèle qu’il est épuisé par sa journée !']}
   ]},
-  {id:'b1', name:'Vrai ou faux express', emoji:'❄️', hint:'Ajoute des affirmations sur Xavier avec « + Vrai / Faux ». Xavier révèle si c’est vrai.', qs:[]},
   {id:'b2', name:'Photo mystère', emoji:'📸', hint:'Ajoute une photo à chaque question (Xavier enfant, en expédition…). La photo s’affiche sur la TV.', qs:[]},
   {id:'b3', name:'Qui a dit ça ?', emoji:'💬', hint:'Mets la phrase culte dans la question, et en réponses la bonne personne + 3 autres.', qs:[]},
   {id:'b4', name:'Le Grand Nord en chiffres', emoji:'🌡️', hint:'Utilise « + Nombre » : chacun tape un nombre, le plus proche gagne. Mets la bonne valeur, ou laisse vide et Xavier la tapera.', qs:[]}
 ];
 
-const QKEY = 'x60-questions-v1';
+const QKEY = 'x60-questions-v2';
 function loadQs(){ try { const s = JSON.parse(store.get(QKEY)); if (Array.isArray(s) && s.length) return s; } catch(e){} return clone(DEFAULT); }
 function saveQs(qs){ return store.set(QKEY, JSON.stringify(qs)); }
 const TYPES = {qcm:'Choix multiples', vf:'Vrai / Faux', open:'Réponse libre (Xavier choisit)', nombre:'Nombre à deviner (le plus proche gagne)'};
@@ -553,7 +560,7 @@ const FX = (function(){
 })();
 
 /* ---------- Décor anniversaire (TV) : guirlande, ballons, photos qui se baladent ---------- */
-const PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => 'photos/' + n + '.jpg');
+const PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => 'photos/' + n + '.jpg');
 const CAPS = ['60 ans !', 'Joyeux anniversaire !', 'Hip hip hip…', '🎂', 'Patrick ❤️', '🎉', 'Que la fête commence !', '❄️ ⛷️'];
 (function decor(){
   const fl = [], cols = ['#ffd36e', '#ff7ab8', '#7fd6ff', '#3ddc97', '#b99bff', '#ff8a5c'];
@@ -565,7 +572,7 @@ const CAPS = ['60 ans !', 'Joyeux anniversaire !', 'Hip hip hip…', '🎂', 'Pa
   for (let i = 0; i < 9; i++) b += `<div class="bal" style="left:${4 + i * 11 + Math.random() * 5}%;--w:${55 + Math.random() * 35}px;--c:${cols[i % cols.length]};--d:${16 + Math.random() * 12}s;--dl:${-Math.random() * 24}s"></div>`;
   $('#balloons').innerHTML = b;
 })();
-const PH = { on:false, timer:null, i:Math.floor(Math.random() * 8),
+const PH = { on:false, timer:null, i:Math.floor(Math.random() * 11),
   start(){ if (this.on) return; this.on = true; for (let k = 0; k < 6; k++) this.spawn(true); this.timer = setInterval(() => { if ($('#photos').children.length < 7) this.spawn(false); }, 7000); },
   spawn(pre){
     const src = PHOTOS[this.i++ % PHOTOS.length], el = document.createElement('div');
