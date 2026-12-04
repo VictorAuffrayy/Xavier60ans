@@ -37,6 +37,7 @@ body.busy #photos{opacity:.13}
 .bal::after{content:'';position:absolute;left:50%;top:calc(100% + 2px);width:1.5px;height:90px;background:rgba(255,255,255,.45)}
 @keyframes rise{0%{transform:translate(0,0) rotate(-5deg)}50%{transform:translate(35px,-62vh) rotate(5deg)}100%{transform:translate(-15px,-135vh) rotate(-4deg)}}
 body:not(.party) .balloons{display:none}
+body.editing #photos,body.editing .bunting,body.editing .balloons{display:none}
 body:not(.tv) #photos,body:not(.tv) .bunting{display:none}
 .hbd{font-family:'Bowlby One',Fredoka,sans-serif;font-weight:400;font-size:clamp(46px,8.4vw,128px);line-height:1.02;margin:0;background:linear-gradient(90deg,#ffd36e,#ff7ab8,#b99bff,#7fd6ff,#ffd36e);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35)) drop-shadow(0 0 34px rgba(255,122,184,.45))}
 .hbd.sm{font-size:clamp(30px,4.2vw,66px)}
@@ -201,6 +202,27 @@ textarea{resize:vertical;min-height:54px}
 .ptoast{position:fixed;left:12px;right:12px;bottom:16px;z-index:40;background:linear-gradient(135deg,#ffe2a1,#ffb93f);color:var(--ink);font-weight:700;font-size:18px;border-radius:16px;padding:14px;text-align:center;animation:toast 3.4s ease forwards;transform:none!important}
 
 .xtabs{display:flex;gap:8px;width:100%}
+.xmus{display:flex;gap:8px;width:100%;align-items:center}
+.xmus .tr{flex:1;font-size:14px;color:var(--muted);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tb-mus.off{opacity:.65;text-decoration:line-through}
+.tmr{display:flex;align-items:center;gap:18px;width:min(100%,900px)}
+.tmr .n{font-family:'Bowlby One',Fredoka,sans-serif;font-size:clamp(40px,4.6vw,76px);line-height:1;min-width:1.6em;color:var(--sun);text-shadow:0 0 24px rgba(255,195,92,.6)}
+.tmr .bar{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1.5px solid var(--line)}
+.tmr .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3ddc97,#ffc35c);border-radius:99px;transition:width .25s linear}
+.tmr.hot .n{color:#ff6b7a;animation:drum .25s ease-in-out infinite alternate}
+.tmr.hot .bar i{background:linear-gradient(90deg,#ff6b7a,#ffc35c)}
+.timeup{font-size:clamp(26px,3vw,48px);font-weight:700;color:#ff8c9a;animation:zoomin .5s cubic-bezier(.2,1.5,.4,1)}
+.ptimer{width:100%;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--sun);font-size:20px}
+.ptimer .bar{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.ptimer .bar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc97,#ffc35c);transition:width .25s linear}
+.pclosed{width:100%;background:rgba(255,107,122,.15);border:1.5px solid rgba(255,107,122,.5);border-radius:14px;padding:10px 12px;font-weight:600;color:#ffc2c9;margin:0}
+.pb:disabled{opacity:.5;cursor:default}
+.xtimer{font-weight:700;color:var(--sun);font-size:18px;margin:0}
+.xtimer.over{color:#ff8c9a}
+.edtime{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--glass);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}
+.edtime input{width:90px;padding:8px 10px;font-size:16px}
+.edq label.tm{flex-direction:row;align-items:center;gap:8px}
+.edq label.tm input{width:90px;padding:8px 10px;font-size:16px}
 
 .xtabs button{flex:1;appearance:none;border:1.5px solid var(--line);background:var(--glass);color:var(--ice);border-radius:12px;padding:10px;font:600 16px Fredoka,sans-serif;cursor:pointer}
 .xtabs button.on{background:var(--ice);color:var(--ink)}
@@ -278,6 +300,8 @@ textarea{resize:vertical;min-height:54px}
   <span class="code" id="tb-code"></span>
   <button id="tb-ctl" title="Piloter depuis cet ordinateur">🎮 Piloter ici</button>
   <button id="tb-rank" title="Classement">🏆</button>
+  <button id="tb-mus" title="Stopper / activer la musique">🎵 Musique</button>
+  <button id="tb-next" title="Musique suivante">⏭</button>
   <button id="tb-snd" title="Bruitages">🔔</button>
 </div>
 
@@ -315,7 +339,7 @@ textarea{resize:vertical;min-height:54px}
       <div class="panel rules">
         <h3>📜 Règles du jeu</h3>
         <ul>
-          <li>Chacun joue pour soi, sur son téléphone. Pas de chrono : prenez votre temps !</li>
+          <li>Chacun joue pour soi, sur son téléphone. Prenez votre temps… sauf quand un chrono s’affiche !</li>
           <li>1 point par bonne réponse.</li>
           <li>Xavier détient les bonnes réponses : c’est lui qui les révèle depuis sa télécommande.</li>
           <li>Questions ouvertes : chacun écrit ce qu’il veut, et Xavier choisit ses réponses préférées (+1 point chacune).</li>
@@ -359,6 +383,7 @@ textarea{resize:vertical;min-height:54px}
       </div>
     </div>
     <p class="edhint">Tout est enregistré automatiquement sur cet ordinateur (et ses photos aussi). Pour jouer sur un autre ordinateur, clique sur « Exporter » ici, puis « Importer » là-bas. Les questions sans texte, ou avec moins de 2 réponses, sont ignorées pendant le jeu. <span id="ed-st"></span></p>
+    <div class="edtime">⏱️ Mettre le même temps à toutes les questions : <input id="ed-tall" type="text" inputmode="numeric" placeholder="ex : 20"> secondes <button class="ibtn" id="ed-tset">Appliquer à tout</button><button class="ibtn danger" id="ed-toff">Retirer tous les chronos</button></div>
     <div id="ed-list" class="col"></div>
   </div>
 </section>
@@ -440,7 +465,8 @@ function normQ(q){
   const type = TYPES[q.type] ? q.type : 'qcm';
   const a = type === 'vf' ? ['Vrai', 'Faux'] : type === 'qcm' ? (q.a || []).map(s => String(s || '').trim()).filter(Boolean).slice(0, 5) : [];
   const v = q.v === '' || q.v == null || !isFinite(Number(q.v)) ? null : Number(q.v);
-  return {type, q:String(q.q || '').trim(), a, img:q.img || '', v};
+  const t = parseInt(q.t, 10);
+  return {type, q:String(q.q || '').trim(), a, img:q.img || '', v, t:t >= 3 && t <= 900 ? t : null};
 }
 const validQ = q => q.q && (q.type !== 'qcm' || q.a.length >= 2);
 
@@ -499,6 +525,38 @@ const SFX = {
   fanfare(){ [[523,0],[659,.15],[784,.3],[1047,.5],[784,.7],[1047,.85]].forEach(([f, t]) => this.tone(f, .45, t, 'triangle', .14)); }
 };
 
+/* ---------- Musique de fond (TV seulement) : commence toujours par « Joyeux anniversaire », puis boucle ---------- */
+const PLAYLIST = [
+  ['music/1-joyeux-anniversaire.mp3', 'Joyeux anniversaire – Patrick Sébastien'],
+  ['music/2-la-chenille.mp3', 'La chenille – La Bande à Basile'],
+  ['music/3-les-pouces-en-avant.mp3', 'Les pouces en avant – Kris Law'],
+  ['music/4-phenomenal.mp3', 'Il est vraiment phénoménal – Phenomenal Club'],
+  ['music/5-la-petite-culotte.mp3', 'La petite culotte – La Goffa Lolita'],
+  ['music/6-tonus.mp3', 'Tonus – Dudule']
+];
+const MUS = {
+  a:null, i:0, started:false, muted:store.get('x60-mute') === '1', target:.6, ft:null,
+  init(){ if (this.a) return; const a = this.a = new Audio(); a.preload = 'auto'; a.volume = 0;
+    a.addEventListener('ended', () => this.next()); a.addEventListener('error', () => { if (this.started) setTimeout(() => this.next(), 800); }); },
+  start(){ this.init(); if (this.started) return; this.started = true; this.i = 0; this.load(); },
+  load(){ this.a.src = PLAYLIST[this.i][0]; this.a.volume = 0; const pr = this.a.play(); if (pr && pr.catch) pr.catch(() => { this.started = false; }); this.fade(); musUI(); },
+  next(){ if (!this.a) return this.start(); this.i = (this.i + 1) % PLAYLIST.length; this.started = true; this.load(); },
+  duck(v){ this.target = v; this.fade(); },
+  fade(){ clearInterval(this.ft); const a = this.a; if (!a) return;
+    if (!this.muted && a.paused && this.started) { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    this.ft = setInterval(() => { const t = this.muted ? 0 : this.target, d = t - a.volume;
+      if (Math.abs(d) < .03) { a.volume = t; clearInterval(this.ft); if (this.muted) a.pause(); return; } a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * .03)); }, 40); },
+  toggle(){ this.muted = !this.muted; store.set('x60-mute', this.muted ? '1' : '0'); if (!this.muted && !this.started) this.start(); this.fade(); musUI(); }
+};
+function musLevel(phase){ return phase === 'count' ? .18 : phase === 'podium' ? (H && H.drum ? .06 : .3) : (phase === 'question' || phase === 'reveal') ? .35 : .6; }
+function musUI(){
+  const b = document.getElementById('tb-mus');
+  if (b) { b.textContent = MUS.muted ? '🔇 Musique stoppée' : '🎵 Musique'; b.classList.toggle('off', MUS.muted); b.title = (MUS.muted ? 'Activer la musique · ' : 'Stopper la musique · ') + PLAYLIST[MUS.i][1]; }
+  if (H) pushX();
+}
+// Si le navigateur a bloqué le son, la musique démarre au premier clic sur la TV.
+addEventListener('pointerdown', () => { if (H && !MUS.started && !MUS.muted) MUS.start(); }, true);
+
 /* ---------- Neige + confettis ---------- */
 const CONF = ['#ffd36e', '#ff7ab8', '#7fd6ff', '#3ddc97', '#b99bff', '#ff8a5c'];
 const FX = (function(){
@@ -554,6 +612,7 @@ function tvMode(phase){
   document.body.classList.add('tv'); PH.start();
   document.body.classList.toggle('party', ['home', 'lobby', 'count', 'intro', 'mend', 'podium'].includes(phase));
   document.body.classList.toggle('busy', ['question', 'reveal'].includes(phase));
+  if (H) MUS.duck(musLevel(phase));
 }
 
 /* ======================================================================
@@ -570,14 +629,14 @@ const sendP = (p, m) => { if (p && p.on && p.pid) H.net.send(p.pid, m); };
 const eachP = fn => H.players.forEach(p => { if (p.on && p.pid) fn(p); });
 
 function showHome(){
-  show('s-home'); $('#topbar').hidden = true; tvMode('home');
+  show('s-home'); $('#topbar').hidden = true; document.body.classList.remove('editing'); tvMode('home');
   const sv = readSave();
   $('#h-resume').hidden = !sv;
   if (sv) $('#h-resume').textContent = 'Reprendre la partie (' + plural(sv.players.length, 'joueur') + ')';
 }
 
 function startHost(local, resume){
-  SFX.init();
+  SFX.init(); MUS.started = false; if (MUS.a) MUS.a.pause(); if (!MUS.muted) MUS.start(); musUI();
   const sv = resume ? readSave() : null;
   if (sv) local = !!sv.local;
   const code = sv ? sv.code : String(1000 + Math.floor(Math.random() * 9000));
@@ -623,7 +682,7 @@ function onHostMsg(pid, m){
     pushX(); save();
   } else if (m.t === 'ans') {
     const p = H.players.get(H.pid2key.get(pid)), q = curQ();
-    if (!p || !q || H.phase !== 'question' || m.qid !== H.qid) return;
+    if (!p || !q || H.phase !== 'question' || m.qid !== H.qid || H.closed) return;
     let v;
     if (q.type === 'open') { v = String(m.a == null ? '' : m.a).replace(/\s+/g, ' ').trim().slice(0, 160); if (!v) return; }
     else if (q.type === 'nombre') { v = Number(String(m.a).replace(',', '.').replace(/\s/g, '')); if (String(m.a).trim() === '' || !isFinite(v)) return; }
@@ -651,7 +710,7 @@ function onHostClose(pid){
 
 function qPayload(){
   const q = curQ();
-  return {t:'q', qid:H.qid, type:q.type, q:q.q, a:q.a, n:H.qi + 1, of:curM().qs.length, m:curM().name};
+  return {t:'q', qid:H.qid, type:q.type, q:q.q, a:q.a, n:H.qi + 1, of:curM().qs.length, m:curM().name, left:tLeft(), tot:H.tTot, closed:!!H.closed};
 }
 function sendState(p){
   if (H.phase === 'question') sendP(p, Object.assign(qPayload(), {mine:H.ans.has(p.key) ? H.ans.get(p.key) : null}));
@@ -687,6 +746,7 @@ function doCmd(m){
   else if (c === 'skip' && H.phase === 'question') { H.res = {type:curQ().type, win:[], skipped:true}; H.phase = 'reveal'; }
   else if (c === 'menu' && H.phase !== 'lobby') { if (H.phase === 'question') H.ans = new Map(); H.phase = 'menu'; H.res = null; }
   else if (c === 'rank') { H.rank = !H.rank; renderRank(); pushX(); return; }
+  else if (c === 'music') { if (m.op === 'next') MUS.next(); else MUS.toggle(); pushX(); return; }
   else if (c === 'podium' && H.phase !== 'question') enterPodium();
   else if (c === 'pod' && H.phase === 'podium') { if (!podStepUp()) return; }
   else if (c === 'adj') {
@@ -736,7 +796,7 @@ function podStepUp(){
     else { SFX.reveal(); FX.burst(70); }
     eachP(sendState); renderTV(); pushX(); save();
   };
-  if (H.podStep === podTotal() - 1) { H.drum = true; SFX.drumroll(2.6); setTimeout(() => { if (H && H.phase === 'podium') finish(); }, 2700); return true; }
+  if (H.podStep === podTotal() - 1) { H.drum = true; MUS.duck(.06); SFX.drumroll(2.6); setTimeout(() => { if (H && H.phase === 'podium') finish(); }, 2700); return true; }
   finish(); return false;
 }
 
@@ -754,8 +814,31 @@ function advance(){
 }
 function askQ(){
   H.qid = rid(); H.ans = new Map(); H.res = null; H.phase = 'question';
+  clearInterval(H.tTimer); H.closed = false; H.tEnd = null; H.tTot = null; H.tLast = null;
+  const q = curQ();
+  if (q && q.t) { H.tTot = q.t; H.tEnd = Date.now() + q.t * 1000; H.tTimer = setInterval(hostTick, 200); }
   SFX.whoosh();
 }
+/* Chrono (facultatif, réglé dans l'éditeur) : à la fin, les réponses sont fermées.
+   Xavier choisit toujours la bonne réponse et passe à la suite lui-même. */
+const tLeft = () => H.tEnd ? Math.max(0, (H.tEnd - Date.now()) / 1000) : null;
+function hostTick(){
+  if (!H || H.phase !== 'question' || !H.tEnd) { clearInterval(H && H.tTimer); return; }
+  const left = tLeft(), sec = Math.ceil(left);
+  const n = $('#tmr-n'), b = $('#tmr-b'), box = $('#tmr');
+  if (n) n.textContent = sec; if (b) b.style.width = (100 * left / H.tTot) + '%'; if (box) box.classList.toggle('hot', sec <= 5);
+  if (sec !== H.tLast && sec <= 5 && sec > 0) SFX.tone(880, .09, 0, 'square', .06);
+  H.tLast = sec;
+  if (left <= 0) closeQ();
+}
+function closeQ(){
+  clearInterval(H.tTimer); if (H.closed) return;
+  H.closed = true; SFX.tone(196, .5, 0, 'sawtooth', .1); SFX.tone(147, .6, .15, 'sawtooth', .1);
+  eachP(p => sendP(p, {t:'closed', qid:H.qid}));
+  const f = $('#game .qfoot'); if (f && H.phase === 'question') f.innerHTML = closedFoot();
+  pushX();
+}
+const closedFoot = () => `<div class="timeup">⏰ Temps écoulé !</div><div class="count" id="cnt"></div><div class="chips" id="who" style="justify-content:center"></div>`;
 
 function reveal(m){
   const q = curQ(), win = [], res = {type:q.type, win};
@@ -783,6 +866,7 @@ function reveal(m){
 function renderTV(){
   if (!H) return;
   renderRank(); tvMode(H.phase);
+  if (H.phase !== 'question') clearInterval(H.tTimer);
   if (H.phase === 'lobby') { show('s-lobby'); renderLobby(); return; }
   show('s-game');
   const g = $('#game'), M = curM();
@@ -837,7 +921,8 @@ function viewQ(){
     }
   }
   let foot = '';
-  if (!rev) foot = `<div class="count" id="cnt"></div><div class="chips" id="who" style="justify-content:center"></div>`;
+  if (!rev && H.closed) foot = closedFoot();
+  else if (!rev) foot = (H.tEnd ? `<div class="tmr" id="tmr"><span class="n" id="tmr-n">${Math.ceil(tLeft())}</span><div class="bar"><i id="tmr-b" style="width:${100 * tLeft() / H.tTot}%"></i></div></div>` : '') + `<div class="count" id="cnt"></div><div class="chips" id="who" style="justify-content:center"></div>`;
   else if (r.skipped) foot = `<div class="nobody">Question passée ⏭️</div>`;
   else if (r.win.length) foot = `<div class="winners"><div class="lab">${q.type === 'open' ? '❤️ Les coups de cœur de Xavier (+1 point)' : q.type === 'nombre' ? '🎯 Le plus proche (+1 point)' : '✅ Bonne réponse (+1 point)'}</div><div class="chips" style="justify-content:center">${r.win.map(k => `<span class="chip win">${esc((H.players.get(k) || {}).name)}</span>`).join('')}</div></div>`;
   else foot = `<div class="nobody">${q.type === 'open' ? 'Xavier n’a été convaincu par personne… 🥶' : 'Personne n’a trouvé ! ❄️'}</div>`;
@@ -847,6 +932,10 @@ function viewQ(){
     ${body}
     <div class="qfoot">${foot}</div>`;
 }
+setInterval(() => { if (!P || P.view !== 'q' || !P.tEnd || !P.q || P.q.closed) return;
+  const l = Math.max(0, (P.tEnd - Date.now()) / 1000), n = document.getElementById('pt-n'), b = document.getElementById('pt-b');
+  if (n) n.textContent = '⏱️ ' + Math.ceil(l) + ' s'; if (b) b.style.width = (100 * l / (P.q.tot || 1)) + '%';
+  if (l <= 0) { P.q.closed = true; P.tEnd = null; renderP(); } }, 250);
 const fmtNum = v => Number(v).toLocaleString('fr-FR', {maximumFractionDigits:2});
 function updateCount(){
   if (!H || H.phase !== 'question') return;
@@ -889,10 +978,11 @@ function xstate(){
   const s = {phase:H.phase, code:H.code, qid:H.qid, rank:H.rank, mi:H.mi, qi:H.qi,
     manches:H.M.map((m, i) => ({i, name:m.name, emoji:m.emoji, n:m.qs.length, done:H.done.has(m.id)})),
     players:ranking().map(p => ({k:p.key, name:p.name, score:p.score, on:p.on, ans:H.ans.has(p.key)})),
-    nans:H.ans.size, lastAll:!nextPos(), podStep:H.podStep, podTotal:H.players ? podTotal() : 0, drum:H.drum, podAll:!!H.podAll, non:[...H.players.values()].filter(p => p.on).length};
+    nans:H.ans.size, lastAll:!nextPos(), mus:{muted:MUS.muted, tr:PLAYLIST[MUS.i][1]}, podStep:H.podStep, podTotal:H.players ? podTotal() : 0, drum:H.drum, podAll:!!H.podAll, non:[...H.players.values()].filter(p => p.on).length};
   if (M) { s.mname = M.name; s.memoji = M.emoji; s.mlen = M.qs.length; }
   if (q && (H.phase === 'question' || H.phase === 'reveal')) {
     s.q = {type:q.type, q:q.q, a:q.a, v:q.v, img:!!q.img};
+    s.left = H.phase === 'question' ? tLeft() : null; s.closed = !!H.closed;
     if (q.type === 'qcm' || q.type === 'vf') { s.counts = q.a.map(() => 0); H.ans.forEach(v => { s.counts[v]++; }); }
     if (q.type === 'open') s.open = [...H.ans].map(([k, v]) => ({k, t:v}));
     if (H.phase === 'reveal') s.res = Object.assign({}, H.res, {names:H.res.win.map(k => (H.players.get(k) || {}).name)});
@@ -913,9 +1003,11 @@ const XS = {qid:null, sel:new Set(), v:'', tab:'jeu'};
 function renderRemote(root, s, send){
   if (!root || !s) return;
   if (s.qid !== XS.qid) { XS.qid = s.qid; XS.sel = new Set(); XS.v = s.q && s.q.v != null ? String(s.q.v) : ''; }
+  XS.tEnd = s.phase === 'question' && s.left != null && !s.closed ? Date.now() + s.left * 1000 : null; XS.closed = !!s.closed;
   const ae = document.activeElement;
   if (ae && ae.id === 'x-v' && root.contains(ae) && s.phase === 'question') { const c = root.querySelector('.xcount'); if (c) c.innerHTML = countTxt(s); return; }
   const tabs = `<div class="xtabs"><button data-tab="jeu" class="${XS.tab === 'jeu' ? 'on' : ''}">🎮 Le jeu</button><button data-tab="sc" class="${XS.tab === 'sc' ? 'on' : ''}">⚖️ Scores & contestations</button></div>`;
+  const mus = s.mus ? `<div class="xmus"><button class="btn ${s.mus.muted ? 'gold' : 'ghost'} sm" data-mus="mute">${s.mus.muted ? '🎵 Activer la musique' : '🔇 Stopper la musique'}</button><button class="btn ghost sm" data-mus="next" title="Musique suivante">⏭</button><span class="tr">${s.mus.muted ? '' : '🎵 ' + esc(s.mus.tr)}</span></div>` : '';
   let h = '';
   if (XS.tab === 'sc') {
     h = `<div class="xbox"><p class="note">Xavier conteste ? Donne ou retire un point. Ça s’affiche sur la TV.</p>
@@ -958,6 +1050,7 @@ function renderRemote(root, s, send){
     }
     h = `<div class="xbox"><p class="note">${esc(s.memoji)} ${esc(s.mname)} · Question ${s.qi + 1} / ${s.mlen}</p>
       <div class="xq">${esc(q.q)}${q.img ? ' 📷' : ''}</div>
+      ${s.closed ? '<p class="xtimer over">⏰ Temps écoulé ! Choisis la bonne réponse et révèle-la.</p>' : s.left != null ? `<p class="xtimer" id="x-tmr">⏱️ ${Math.ceil(s.left)} s</p>` : ''}
       <p class="xcount">${countTxt(s)}</p>
       ${pick}
       <div class="row"><button class="btn ghost sm" data-cmd="skip">Passer la question</button></div></div>`;
@@ -970,13 +1063,14 @@ function renderRemote(root, s, send){
       <button class="btn gold block" data-cmd="next">${last ? 'Voir le podium 🏆' : 'Question suivante ▶'}</button>
       <button class="btn ghost block" data-cmd="lobby">Réafficher le QR code des invités</button></div>`;
   }
-  root.innerHTML = tabs + h;
+  root.innerHTML = tabs + mus + h;
   root.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.tab) { XS.tab = b.dataset.tab; renderRemote(root, s, send); return; }
     if (b.dataset.sel != null) { const k = s.q && s.q.type === 'open' ? b.dataset.sel : Number(b.dataset.sel); XS.sel.has(k) ? XS.sel.delete(k) : XS.sel.add(k); renderRemote(root, s, send); return; }
     if (b.dataset.manche != null) { send({c:'manche', i:Number(b.dataset.manche)}); return; }
     if (b.dataset.adj) { send({c:'adj', k:b.dataset.k, d:Number(b.dataset.adj)}); return; }
+    if (b.dataset.mus) { send({c:'music', op:b.dataset.mus}); return; }
     const c = b.dataset.cmd; if (!c) return;
     if (c === 'reveal') send({c, sel:[...XS.sel], v:XS.v});
     else send({c});
@@ -984,6 +1078,7 @@ function renderRemote(root, s, send){
   };
   root.oninput = e => { if (e.target.id === 'x-v') { XS.v = e.target.value; const b = root.querySelector('#x-rev'); if (b) b.disabled = !XS.v.trim(); } };
 }
+setInterval(() => { const e = document.getElementById('x-tmr'); if (e && XS.tEnd) { const l = Math.max(0, Math.ceil((XS.tEnd - Date.now()) / 1000)); e.textContent = l > 0 ? '⏱️ ' + l + ' s' : '⏰ Temps écoulé…'; } }, 250);
 const countTxt = s => `<b>${s.nans}</b> / ${Math.max(s.non, s.nans)} ${s.nans > 1 ? 'ont répondu' : 'a répondu'}${s.players.filter(p => p.on && !p.ans).length && s.nans ? ' · manque : ' + s.players.filter(p => p.on && !p.ans).map(p => esc(p.name)).join(', ') : ''}`;
 
 function startRemote(code, pin, local){
@@ -1024,7 +1119,8 @@ function onPMsg(m){
   if (!m || !m.t) return;
   if (m.t === 'welcome') { P.name = m.name; P.score = m.score; P.err = ''; if (P.view === 'connecting') { P.view = 'wait'; P.msg = 'Le quiz va bientôt commencer. Regardez la TV !'; } }
   else if (m.t === 'wait') { P.view = 'wait'; P.msg = m.msg; if (m.score != null) P.score = m.score; }
-  else if (m.t === 'q') { if (!P.q || P.q.qid !== m.qid) P.draft = m.mine != null && m.type !== 'qcm' && m.type !== 'vf' ? String(m.mine) : ''; P.q = m; P.mine = m.mine; P.view = 'q'; }
+  else if (m.t === 'q') { P.tEnd = m.left != null && !m.closed ? Date.now() + m.left * 1000 : null; if (!P.q || P.q.qid !== m.qid) P.draft = m.mine != null && m.type !== 'qcm' && m.type !== 'vf' ? String(m.mine) : ''; P.q = m; P.mine = m.mine; P.view = 'q'; }
+  else if (m.t === 'closed') { if (P.q && m.qid === P.q.qid && !P.q.closed) { P.q.closed = true; P.tEnd = null; if (navigator.vibrate) navigator.vibrate(200); } else return; }
   else if (m.t === 'ack') { if (P.q && m.qid === P.q.qid) { P.mine = m.a; if (P.q.type !== 'qcm' && P.q.type !== 'vf') P.draft = String(m.a); } }
   else if (m.t === 'res') { P.res = m; P.score = m.score; P.view = 'res'; if (navigator.vibrate) navigator.vibrate(m.ok ? [60, 40, 60] : 120); }
   else if (m.t === 'score') {
@@ -1055,10 +1151,15 @@ function renderP(){
     h = `<div class="wait"><div class="flake">❄️</div><h2>Bienvenue ${esc(P.name)} !</h2><p>${esc(P.msg)}</p></div>`;
   } else if (v === 'q') {
     const q = P.q;
+    const cl = !!q.closed, timed = !cl && P.tEnd;
     h = `<p class="note" style="margin:0;color:var(--muted)">${esc(q.m)} · ${q.n} / ${q.of}</p><div class="pq">${esc(q.q)}</div>`;
+    if (timed) { const l = Math.max(0, (P.tEnd - Date.now()) / 1000); h += `<div class="ptimer"><span id="pt-n">⏱️ ${Math.ceil(l)} s</span><div class="bar"><i id="pt-b" style="width:${100 * l / (q.tot || 1)}%"></i></div></div>`; }
+    if (cl) h += `<p class="pclosed">⏰ Temps écoulé ! ${P.mine != null ? 'Ta réponse est enregistrée.' : 'Tu n’as pas répondu à temps.'} Regarde la TV : Xavier va révéler la réponse.</p>`;
     if (q.type === 'qcm' || q.type === 'vf') {
-      h += `<div class="pbtns">${q.a.map((a, i) => `<button class="pb ${P.mine === i ? 'on' : ''}" style="--c:${OPTC[i]}" data-a="${i}"><span class="lt" style="--c:${OPTC[i]}">${LETTERS[i]}</span><span>${esc(a)}</span></button>`).join('')}</div>
-        <p class="sent">${P.mine != null ? '✓ Réponse envoyée. Tu peux changer d’avis tant que Xavier n’a pas révélé.' : 'Pas de chrono, prends ton temps !'}</p>`;
+      h += `<div class="pbtns">${q.a.map((a, i) => `<button class="pb ${P.mine === i ? 'on' : ''}" style="--c:${OPTC[i]}" data-a="${i}" ${cl ? 'disabled' : ''}><span class="lt" style="--c:${OPTC[i]}">${LETTERS[i]}</span><span>${esc(a)}</span></button>`).join('')}</div>
+        ${cl ? '' : `<p class="sent">${P.mine != null ? '✓ Réponse envoyée. Tu peux changer d’avis ' + (timed ? 'jusqu’à la fin du chrono.' : 'tant que Xavier n’a pas révélé.') : timed ? 'Vite, réponds avant la fin du chrono !' : 'Pas de chrono, prends ton temps !'}</p>`}`;
+    } else if (cl) {
+      h += P.mine != null ? `<p class="sent">✓ Ta réponse : « ${esc(q.type === 'open' ? P.mine : fmtNum(P.mine))} »</p>` : '';
     } else {
       const open = q.type === 'open';
       h += `<div class="col">${open ? `<textarea id="p-txt" maxlength="160" rows="3" placeholder="Écris ta réponse…">${esc(P.draft)}</textarea>` : `<input id="p-txt" type="text" inputmode="decimal" placeholder="Ton nombre" value="${esc(P.draft)}">`}
@@ -1090,7 +1191,7 @@ function renderP(){
     go.onclick = submit; $('#p-name').onkeydown = e => { if (e.key === 'Enter') submit(); };
   }
   const rt = $('#p-retry'); if (rt) rt.onclick = () => { if (P.net) P.net.stop(); P.err = ''; P.view = 'code'; sstore.set('x60-joined', ''); renderP(); };
-  root.querySelectorAll('.pb').forEach(b => b.onclick = () => { const a = Number(b.dataset.a); P.mine = a; P.net.send({t:'ans', qid:P.q.qid, a}); renderP(); if (navigator.vibrate) navigator.vibrate(20); });
+  root.querySelectorAll('.pb').forEach(b => b.onclick = () => { if (P.q.closed) return; const a = Number(b.dataset.a); P.mine = a; P.net.send({t:'ans', qid:P.q.qid, a}); renderP(); if (navigator.vibrate) navigator.vibrate(20); });
   const tx = $('#p-txt'), sd = $('#p-send');
   if (tx) tx.oninput = () => { P.draft = tx.value; };
   if (sd) sd.onclick = () => { const val = (tx.value || '').trim(); if (!val) { tx.focus(); return; }
@@ -1102,7 +1203,7 @@ function renderP(){
    ÉDITEUR DE QUESTIONS
    ====================================================================== */
 let ED = null, edTimer = null, resetArm = false;
-function openEditor(){ ED = loadQs(); ED.forEach(m => { m.qs = m.qs || []; }); renderEd(); show('s-edit'); $('#ed-st').textContent = ''; }
+function openEditor(){ document.body.classList.add('editing'); ED = loadQs(); ED.forEach(m => { m.qs = m.qs || []; }); renderEd(); show('s-edit'); $('#ed-st').textContent = ''; }
 function edSave(now){
   clearTimeout(edTimer);
   const go = () => { const ok = saveQs(ED); $('#ed-st').textContent = ok ? 'Enregistré ✓' : '⚠️ Mémoire pleine : retire des photos ou utilise des photos plus petites.'; $('#ed-st').style.color = ok ? 'var(--green)' : 'var(--red)'; };
@@ -1127,6 +1228,7 @@ function edQ(q, qi){
     ${t === 'qcm' ? a.map((x, ai) => `<div class="edans"><span class="lt" style="--c:${OPTC[ai]}">${LETTERS[ai]}</span><input data-f="a" data-i="${ai}" value="${esc(x)}" placeholder="Réponse ${LETTERS[ai]}"><button class="ibtn danger" data-a="adel" data-i="${ai}" title="Retirer">✕</button></div>`).join('') + (a.length < 5 ? '<div><button class="ibtn" data-a="aadd">+ Une réponse</button></div>' : '') : ''}
     ${t === 'vf' ? '<p class="edhint">Les invités choisissent Vrai ou Faux. Xavier révèle la bonne réponse.</p>' : ''}
     ${t === 'open' ? '<p class="edhint">Chacun écrit ce qu’il veut. Xavier choisit ses réponses préférées (+1 point chacune).</p>' : ''}
+    <label class="tm">⏱️ Temps pour répondre : <input type="text" inputmode="numeric" data-f="t" value="${q.t ? esc(q.t) : ''}" placeholder="aucun"> secondes <span style="opacity:.75">(vide = pas de chrono)</span></label>
     ${t === 'nombre' ? `<label>Bonne valeur (laisse vide si Xavier la tape pendant le jeu)<input type="text" inputmode="decimal" data-f="v" value="${q.v == null ? '' : esc(q.v)}" placeholder="ex : -20"></label>` : ''}
     <div class="edimg">${q.img ? `<img src="${esc(q.img)}" alt=""><button class="ibtn danger" data-a="idel">Retirer la photo</button>` : ''}<label class="ibtn" style="display:inline-flex;align-items:center;cursor:pointer">📷 ${q.img ? 'Changer la photo' : 'Ajouter une photo'}<input type="file" accept="image/*" data-f="img" hidden></label></div>
   </div>`;
@@ -1147,7 +1249,7 @@ function bindEditor(){
     const f = e.target.dataset.f; if (!f || f === 'type' || f === 'img') return;
     const {mi, qi} = edLoc(e.target), m = ED[mi]; if (!m) return;
     if (qi < 0) { m[f] = e.target.value; }
-    else { const q = m.qs[qi]; if (f === 'a') { q.a[Number(e.target.dataset.i)] = e.target.value; } else if (f === 'v') q.v = e.target.value.trim() === '' ? null : e.target.value.trim().replace(',', '.'); else q[f] = e.target.value; }
+    else { const q = m.qs[qi]; if (f === 'a') { q.a[Number(e.target.dataset.i)] = e.target.value; } else if (f === 'v') q.v = e.target.value.trim() === '' ? null : e.target.value.trim().replace(',', '.'); else if (f === 't') { const n = parseInt(e.target.value.replace(/\D/g, ''), 10); q.t = n > 0 ? n : null; } else q[f] = e.target.value; }
     edSave();
   });
   L.addEventListener('change', async e => {
@@ -1172,6 +1274,9 @@ function bindEditor(){
     renderEd(); edSave(true);
   });
   $('#ed-addm').onclick = () => { ED.push({id:'m' + rid(), name:'Nouvelle manche', emoji:'⭐', qs:[]}); renderEd(); edSave(true); window.scrollTo(0, document.body.scrollHeight); };
+  $('#ed-tset').onclick = () => { const n = parseInt(($('#ed-tall').value || '').replace(/\D/g, ''), 10); if (!(n >= 3)) { $('#ed-st').textContent = '⚠️ Mets au moins 3 secondes.'; $('#ed-st').style.color = 'var(--red)'; return; }
+    ED.forEach(m => m.qs.forEach(q => { q.t = n; })); renderEd(); edSave(true); $('#ed-st').textContent = '⏱️ ' + n + ' s mis à toutes les questions ✓'; };
+  $('#ed-toff').onclick = () => { ED.forEach(m => m.qs.forEach(q => { q.t = null; })); renderEd(); edSave(true); $('#ed-st').textContent = 'Chronos retirés ✓'; };
   $('#ed-back').onclick = () => { edSave(true); showHome(); };
   $('#ed-reset').onclick = () => {
     if (!resetArm) { resetArm = true; $('#ed-reset').textContent = 'Sûr ? Tes modifications seront perdues'; setTimeout(() => { resetArm = false; $('#ed-reset').textContent = 'Remettre les questions de base'; }, 4000); return; }
@@ -1200,6 +1305,8 @@ $('#h-guest').onclick = () => startPlayer(null, false);
 $('#l-go').onclick = () => doCmd({c:'start'});
 $('#xav-show').onclick = () => { if (H) { H.xHidden = false; renderLobby(); } };
 $('#tb-rank').onclick = () => doCmd({c:'rank'});
+$('#tb-mus').onclick = () => doCmd({c:'music', op:'mute'});
+$('#tb-next').onclick = () => doCmd({c:'music', op:'next'});
 $('#tb-snd').onclick = () => { SFX.on = !SFX.on; $('#tb-snd').textContent = SFX.on ? '🔔' : '🔕'; };
 $('#tb-ctl').onclick = () => {
   if (!H) return; H.ctl = !H.ctl; $('#ctl').hidden = !H.ctl;

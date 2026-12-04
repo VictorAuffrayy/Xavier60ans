@@ -49,3 +49,13 @@ Les manches bonus « Vrai ou faux express », « Photo mystère », « Qui a dit
 
 Accueil → **🧪 Tester sur cet ordi** : les boutons « Ouvrir un invité » et « Ouvrir la télécommande » ouvrent des onglets qui jouent entre eux sans internet. À faire depuis le site en ligne (pas en double-cliquant sur le fichier).
 
+## Chrono (facultatif)
+
+Dans **✏️ Modifier les questions**, chaque question a un champ « ⏱️ Temps pour répondre » (vide = pas de chrono). En haut de l'éditeur, « Appliquer à tout » met le même temps à toutes les questions.
+Quand le temps est écoulé, les téléphones se bloquent. C'est toujours Xavier qui choisit la bonne réponse, la révèle, puis passe à la question suivante.
+
+## Musique
+
+La playlist (dossier `music/`) tourne en boucle sur la TV, en commençant toujours par « Joyeux anniversaire ». Elle baisse toute seule pendant le décompte, les questions et le roulement de tambour.
+Bouton **🎵 Musique** en bas à droite de la TV pour la stopper ou la réactiver (⏭ pour passer à la suivante). Les mêmes boutons sont sur la télécommande de Xavier.
+Si le navigateur bloque le son au démarrage, un clic n'importe où sur la TV lance la musique.
