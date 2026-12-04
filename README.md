@@ -57,5 +57,5 @@ Quand le temps est écoulé, les téléphones se bloquent. C'est toujours Xavier
 ## Musique
 
 La playlist (dossier `music/`) tourne en boucle sur la TV, en commençant toujours par « Joyeux anniversaire ». Elle baisse toute seule pendant le décompte, les questions et le roulement de tambour.
-Bouton **🎵 Musique** en bas à droite de la TV pour la stopper ou la réactiver (⏭ pour passer à la suivante). Les mêmes boutons sont sur la télécommande de Xavier.
+Bouton **🎵 Musique** en bas à gauche de la TV pour la stopper ou la réactiver (⏭ pour passer à la suivante). Les mêmes boutons sont sur la télécommande de Xavier.
 Si le navigateur bloque le son au démarrage, un clic n'importe où sur la TV lance la musique.
