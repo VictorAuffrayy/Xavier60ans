@@ -300,8 +300,9 @@ textarea{resize:vertical;min-height:54px}
   <span class="code" id="tb-code"></span>
   <button id="tb-ctl" title="Piloter depuis cet ordinateur">🎮 Piloter ici</button>
   <button id="tb-rank" title="Classement">🏆</button>
+  <button id="tb-vdown" title="Baisser le volume">🔉 −</button>
   <button id="tb-mus" title="Stopper / activer la musique">🎵 Musique</button>
-  <button id="tb-next" title="Musique suivante">⏭</button>
+  <button id="tb-vup" title="Monter le volume">🔊 +</button>
   <button id="tb-snd" title="Bruitages">🔔</button>
 </div>
 
@@ -525,33 +526,29 @@ const SFX = {
   fanfare(){ [[523,0],[659,.15],[784,.3],[1047,.5],[784,.7],[1047,.85]].forEach(([f, t]) => this.tone(f, .45, t, 'triangle', .14)); }
 };
 
-/* ---------- Musique de fond (TV seulement) : commence toujours par « Joyeux anniversaire », puis boucle ---------- */
-const PLAYLIST = [
-  ['music/1-joyeux-anniversaire.mp3', 'Joyeux anniversaire – Patrick Sébastien'],
-  ['music/2-la-chenille.mp3', 'La chenille – La Bande à Basile'],
-  ['music/3-les-pouces-en-avant.mp3', 'Les pouces en avant – Kris Law'],
-  ['music/4-phenomenal.mp3', 'Il est vraiment phénoménal – Phenomenal Club'],
-  ['music/5-la-petite-culotte.mp3', 'La petite culotte – La Goffa Lolita'],
-  ['music/6-tonus.mp3', 'Tonus – Dudule']
-];
+/* ---------- Musique de fond (TV seulement) : « Happy Birthday » instrumental, en boucle ---------- */
+const MUSIC_SRC = 'music/happy-birthday.mp3';
 const MUS = {
-  a:null, i:0, started:false, muted:store.get('x60-mute') === '1', target:.6, ft:null,
-  init(){ if (this.a) return; const a = this.a = new Audio(); a.preload = 'auto'; a.volume = 0;
-    a.addEventListener('ended', () => this.next()); a.addEventListener('error', () => { if (this.started) setTimeout(() => this.next(), 800); }); },
-  start(){ this.init(); if (this.started) return; this.started = true; this.i = 0; this.load(); },
-  load(){ this.a.src = PLAYLIST[this.i][0]; this.a.volume = 0; const pr = this.a.play(); if (pr && pr.catch) pr.catch(() => { this.started = false; }); this.fade(); musUI(); },
-  next(){ if (!this.a) return this.start(); this.i = (this.i + 1) % PLAYLIST.length; this.started = true; this.load(); },
-  duck(v){ this.target = v; this.fade(); },
+  a:null, started:false, muted:store.get('x60-mute') === '1', level:(() => { const v = parseFloat(store.get('x60-vol')); return isFinite(v) ? Math.min(1, Math.max(0, v)) : .6; })(), duckF:1, ft:null,
+  init(){ if (this.a) return; const a = this.a = new Audio(MUSIC_SRC); a.loop = true; a.preload = 'auto'; a.volume = 0; },
+  start(){ this.init(); if (this.started) return; this.started = true; this.a.currentTime = 0; this.a.volume = 0; const pr = this.a.play(); if (pr && pr.catch) pr.catch(() => { this.started = false; }); this.fade(); musUI(); },
+  target(){ return this.muted ? 0 : Math.min(1, this.level * this.duckF); },
+  duck(f){ this.duckF = f; this.fade(); },
+  vol(d){ this.level = Math.min(1, Math.max(0, Math.round((this.level + d) * 10) / 10)); store.set('x60-vol', String(this.level));
+    if (this.level > 0 && this.muted) { this.muted = false; store.set('x60-mute', '0'); }
+    if (!this.started && !this.muted) this.start(); this.fade(); musUI(); },
   fade(){ clearInterval(this.ft); const a = this.a; if (!a) return;
     if (!this.muted && a.paused && this.started) { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
-    this.ft = setInterval(() => { const t = this.muted ? 0 : this.target, d = t - a.volume;
+    this.ft = setInterval(() => { const t = this.target(), d = t - a.volume;
       if (Math.abs(d) < .03) { a.volume = t; clearInterval(this.ft); if (this.muted) a.pause(); return; } a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * .03)); }, 40); },
-  toggle(){ this.muted = !this.muted; store.set('x60-mute', this.muted ? '1' : '0'); if (!this.muted && !this.started) this.start(); this.fade(); musUI(); }
+  toggle(){ this.muted = !this.muted; store.set('x60-mute', this.muted ? '1' : '0'); if (!this.muted && this.level === 0) { this.level = .3; store.set('x60-vol', '.3'); } if (!this.muted && !this.started) this.start(); this.fade(); musUI(); }
 };
-function musLevel(phase){ return phase === 'count' ? .18 : phase === 'podium' ? (H && H.drum ? .06 : .3) : (phase === 'question' || phase === 'reveal') ? .35 : .6; }
+// Baisse automatique (en proportion du volume choisi) pendant le décompte, les questions et le tambour.
+function musLevel(phase){ return phase === 'count' ? .3 : phase === 'podium' ? (H && H.drum ? .1 : .5) : (phase === 'question' || phase === 'reveal') ? .6 : 1; }
+const volPct = () => Math.round(MUS.level * 100) + ' %';
 function musUI(){
   const b = document.getElementById('tb-mus');
-  if (b) { b.textContent = MUS.muted ? '🔇 Musique stoppée' : '🎵 Musique'; b.classList.toggle('off', MUS.muted); b.title = (MUS.muted ? 'Activer la musique · ' : 'Stopper la musique · ') + PLAYLIST[MUS.i][1]; }
+  if (b) { b.textContent = MUS.muted ? '🔇 Musique stoppée' : '🎵 ' + volPct(); b.classList.toggle('off', MUS.muted); b.title = MUS.muted ? 'Activer la musique' : 'Stopper la musique'; }
   if (H) pushX();
 }
 // Si le navigateur a bloqué le son, la musique démarre au premier clic sur la TV.
@@ -636,7 +633,7 @@ function showHome(){
 }
 
 function startHost(local, resume){
-  SFX.init(); MUS.started = false; if (MUS.a) MUS.a.pause(); if (!MUS.muted) MUS.start(); musUI();
+  SFX.init(); MUS.started = false; if (MUS.a) MUS.a.pause(); if (!MUS.muted && MUS.level > 0) MUS.start(); musUI();
   const sv = resume ? readSave() : null;
   if (sv) local = !!sv.local;
   const code = sv ? sv.code : String(1000 + Math.floor(Math.random() * 9000));
@@ -746,7 +743,7 @@ function doCmd(m){
   else if (c === 'skip' && H.phase === 'question') { H.res = {type:curQ().type, win:[], skipped:true}; H.phase = 'reveal'; }
   else if (c === 'menu' && H.phase !== 'lobby') { if (H.phase === 'question') H.ans = new Map(); H.phase = 'menu'; H.res = null; }
   else if (c === 'rank') { H.rank = !H.rank; renderRank(); pushX(); return; }
-  else if (c === 'music') { if (m.op === 'next') MUS.next(); else MUS.toggle(); pushX(); return; }
+  else if (c === 'music') { if (m.op === 'up') MUS.vol(.1); else if (m.op === 'down') MUS.vol(-.1); else MUS.toggle(); pushX(); return; }
   else if (c === 'podium' && H.phase !== 'question') enterPodium();
   else if (c === 'pod' && H.phase === 'podium') { if (!podStepUp()) return; }
   else if (c === 'adj') {
@@ -978,7 +975,7 @@ function xstate(){
   const s = {phase:H.phase, code:H.code, qid:H.qid, rank:H.rank, mi:H.mi, qi:H.qi,
     manches:H.M.map((m, i) => ({i, name:m.name, emoji:m.emoji, n:m.qs.length, done:H.done.has(m.id)})),
     players:ranking().map(p => ({k:p.key, name:p.name, score:p.score, on:p.on, ans:H.ans.has(p.key)})),
-    nans:H.ans.size, lastAll:!nextPos(), mus:{muted:MUS.muted, tr:PLAYLIST[MUS.i][1]}, podStep:H.podStep, podTotal:H.players ? podTotal() : 0, drum:H.drum, podAll:!!H.podAll, non:[...H.players.values()].filter(p => p.on).length};
+    nans:H.ans.size, lastAll:!nextPos(), mus:{muted:MUS.muted, vol:Math.round(MUS.level * 100)}, podStep:H.podStep, podTotal:H.players ? podTotal() : 0, drum:H.drum, podAll:!!H.podAll, non:[...H.players.values()].filter(p => p.on).length};
   if (M) { s.mname = M.name; s.memoji = M.emoji; s.mlen = M.qs.length; }
   if (q && (H.phase === 'question' || H.phase === 'reveal')) {
     s.q = {type:q.type, q:q.q, a:q.a, v:q.v, img:!!q.img};
@@ -1007,7 +1004,7 @@ function renderRemote(root, s, send){
   const ae = document.activeElement;
   if (ae && ae.id === 'x-v' && root.contains(ae) && s.phase === 'question') { const c = root.querySelector('.xcount'); if (c) c.innerHTML = countTxt(s); return; }
   const tabs = `<div class="xtabs"><button data-tab="jeu" class="${XS.tab === 'jeu' ? 'on' : ''}">🎮 Le jeu</button><button data-tab="sc" class="${XS.tab === 'sc' ? 'on' : ''}">⚖️ Scores & contestations</button></div>`;
-  const mus = s.mus ? `<div class="xmus"><button class="btn ${s.mus.muted ? 'gold' : 'ghost'} sm" data-mus="mute">${s.mus.muted ? '🎵 Activer la musique' : '🔇 Stopper la musique'}</button><button class="btn ghost sm" data-mus="next" title="Musique suivante">⏭</button><span class="tr">${s.mus.muted ? '' : '🎵 ' + esc(s.mus.tr)}</span></div>` : '';
+  const mus = s.mus ? `<div class="xmus"><button class="btn ghost sm" data-mus="down" aria-label="Baisser le volume">🔉 −</button><span class="tr" style="text-align:center;flex:none;min-width:70px;font-weight:700;color:var(--ice)">${s.mus.muted ? '🔇' : '🎵 ' + s.mus.vol + ' %'}</span><button class="btn ghost sm" data-mus="up" aria-label="Monter le volume">🔊 +</button><button class="btn ${s.mus.muted ? 'gold' : 'ghost'} sm" data-mus="mute" style="flex:1">${s.mus.muted ? '🎵 Activer' : '🔇 Stopper'}</button></div>` : '';
   let h = '';
   if (XS.tab === 'sc') {
     h = `<div class="xbox"><p class="note">Xavier conteste ? Donne ou retire un point. Ça s’affiche sur la TV.</p>
@@ -1306,7 +1303,8 @@ $('#l-go').onclick = () => doCmd({c:'start'});
 $('#xav-show').onclick = () => { if (H) { H.xHidden = false; renderLobby(); } };
 $('#tb-rank').onclick = () => doCmd({c:'rank'});
 $('#tb-mus').onclick = () => doCmd({c:'music', op:'mute'});
-$('#tb-next').onclick = () => doCmd({c:'music', op:'next'});
+$('#tb-vdown').onclick = () => doCmd({c:'music', op:'down'});
+$('#tb-vup').onclick = () => doCmd({c:'music', op:'up'});
 $('#tb-snd').onclick = () => { SFX.on = !SFX.on; $('#tb-snd').textContent = SFX.on ? '🔔' : '🔕'; };
 $('#tb-ctl').onclick = () => {
   if (!H) return; H.ctl = !H.ctl; $('#ctl').hidden = !H.ctl;
